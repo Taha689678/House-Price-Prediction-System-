@@ -29,7 +29,7 @@ function renderPage(page: React.ReactNode) {
 beforeEach(() => {
   vi.mocked(getModelInfo).mockResolvedValue(modelInfo)
   vi.mocked(getLocalities).mockResolvedValue(localities)
-  vi.mocked(getHealth).mockResolvedValue({ status: 'ok', service: 'test' })
+  vi.mocked(getHealth).mockResolvedValue({ status: 'ok', service: 'test', model_available: true })
 })
 
 afterEach(() => {

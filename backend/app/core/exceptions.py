@@ -1,6 +1,7 @@
 """Domain errors and how they are turned into HTTP responses."""
 
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
@@ -17,6 +18,15 @@ class UnreliableEstimateError(Exception):
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def handle_invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
+        # The rejected value is not echoed: NaN or Infinity cannot be written as JSON.
+        return JSONResponse(
+            status_code=422,
+            content={"detail": [{"loc": list(item["loc"]), "msg": item["msg"],
+                                 "type": item["type"]} for item in error.errors()]},
+        )
+
     @app.exception_handler(ModelNotAvailableError)
     async def handle_model_not_available(_: Request, error: ModelNotAvailableError) -> JSONResponse:
         return JSONResponse(

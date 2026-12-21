@@ -83,6 +83,14 @@ describe('ResultsPage', () => {
     expect(document.body.textContent).not.toMatch(JARGON)
   })
 
+  it('says what the estimate rests on and which version made it', () => {
+    renderPage()
+
+    const note = screen.getByTestId('basis').textContent
+    expect(note).toContain(`${prediction.locality_listings.toLocaleString('en-PK')} adverts from ${prediction.location}`)
+    expect(note).toContain(`Estimate version ${prediction.model_version}`)
+  })
+
   it('compares with the typical asking price in the city', async () => {
     renderPage()
 

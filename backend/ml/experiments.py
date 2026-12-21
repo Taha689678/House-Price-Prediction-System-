@@ -27,7 +27,7 @@ from ml.sources import (
     clean_listings,
     standardise_nov_snapshot,
 )
-from ml.train import METADATA_FILE, MODEL_FILE, MODELS_DIR, MODEL_VERSION
+from ml.train import METADATA_FILE, MODEL_FILE, MODEL_VERSION, MODELS_DIR
 
 OLD_MODEL = MODELS_DIR / "backup_v1" / MODEL_FILE
 ISLAMABAD_PATH = EXTERNAL_DIR / "nafee29_islamabad" / "zameen_islamabad_houses.csv"

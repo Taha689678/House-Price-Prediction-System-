@@ -17,7 +17,8 @@ React app  <---- HTTP/JSON ---->  FastAPI (validate, predict)
 | `ml/experiments.py`, `ml/report.py` | comparisons, figures, reports |
 | `ml/clean.py` | the historical 2018–2019 file, kept for comparison |
 | `app/services` | loads the model; refuses what the data cannot support |
-| `frontend/src` | form, results, analytics |
+| `frontend/src` | form, results, markets |
+| `frontend/e2e` | browser test of the running application |
 
 The preprocessing is saved with the model, so training and prediction cannot
 differ. The metadata carries the locality catalogue, supported types, limits and

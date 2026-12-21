@@ -1,15 +1,25 @@
 # House Price Prediction System
 
+[![CI](https://github.com/Taha689678/House-Price-Prediction-System-/actions/workflows/ci.yml/badge.svg)](https://github.com/Taha689678/House-Price-Prediction-System-/actions/workflows/ci.yml)
+
 A web application that estimates the **asking price** of a residential property
 in Pakistan with machine learning. Academic Data Science project.
 
-**Current model:** Random Forest, version 2.0.0, trained on listings posted
-almost entirely in September to November 2026 (35,404 after cleaning). On
-held-out listings, half of the estimates are within **14.5%** of the listed price
-(R² 0.838).
+**Current model:** Histogram Gradient Boosting on price per marla, version 3.0.0,
+trained on listings posted almost entirely in September to November 2026 (35,404
+after cleaning). On held-out listings, half of the estimates are within **16.0%**
+of the listed price (R² 0.819). Re-listed adverts are kept on one side of the
+split, so this is stricter than the 14.5% reported for version 2.0.0; on the same
+strict test the old design scores 17.9%.
 
 > These are estimates of what sellers ask, not of what homes sell for. They are
 > not property valuations.
+
+![Home page](docs/screenshots/home-desktop.png)
+
+| Estimate | Markets |
+|---|---|
+| ![Estimate](docs/screenshots/result-desktop.png) | ![Markets](docs/screenshots/markets-desktop.png) |
 
 ## Problem and objectives
 
@@ -71,7 +81,7 @@ training), then from `backend/`:
 .\.venv\Scripts\python.exe -m ml.train --publish
 ```
 
-Training takes roughly half an hour on a four-core laptop. `--publish` makes the
+Training took under an hour on a four-core laptop. `--publish` makes the
 new model the one the API serves; without it the model is only saved under
 `saved_models/versions/`.
 
@@ -120,6 +130,13 @@ cd backend; .\.venv\Scripts\python.exe -m pytest
 cd frontend; npm test; npm run build; npm run lint
 ```
 
+With both servers running, a browser test of the whole journey (needs Chrome and
+Edge; screenshots go to `docs/screenshots/`):
+
+```powershell
+cd frontend; npm run e2e
+```
+
 ## Data, preprocessing and findings
 
 Sources: two snapshots of Zameen.com listings from October and November 2026,
@@ -134,23 +151,24 @@ house asking price per marla is 2.2 to 2.6 times the 2018–2019 level.
 
 ## Models and results
 
-Linear Regression, Decision Tree, Random Forest, Gradient Boosting and
-Histogram Gradient Boosting (plain and monotonic), each on price and log price.
-[Comparison](docs/model_comparison_report.md),
-[evaluation](docs/model_evaluation_report.md), [model card](docs/model_card.md).
+Linear Regression, Decision Tree, Random Forest, Extra Trees, Gradient Boosting
+and Histogram Gradient Boosting (plain and monotonic), on price, log price and
+log price per marla. [Comparison](docs/model_comparison_report.md),
+[evaluation](docs/model_evaluation_report.md), [model card](docs/model_card.md),
+[final report](docs/final_report.md).
 
 ## Limitations
 
 - Asking prices from one website, one snapshot; they will age.
 - No licence for the training data: do not redistribute it, and resolve this before any public use.
 - Karachi is based on 1,330 houses from one week. No Karachi flats.
-- Farm House and Penthouse estimates are weak (typical error 37% and 22%).
+- Farm House and Penthouse estimates are weak (typical error 43% and 25%).
+- Very large plots can be badly overestimated; the app warns about unusual sizes.
 - A few large properties have very large errors.
-- A bigger plot occasionally gets a slightly lower estimate.
 - Not deployed. No login or rate limit.
 
 ## Future work
 
 Ask the data authors for permission or find licensed data; collect a new
 snapshot every few months; find actual sale prices; improve Karachi coverage;
-predict a range with quantile models; automated browser tests.
+predict a range with quantile models; a property-age or condition field if data becomes available.

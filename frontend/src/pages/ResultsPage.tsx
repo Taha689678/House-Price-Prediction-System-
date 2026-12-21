@@ -7,7 +7,7 @@ import { Photo } from '@/components/Photo'
 import { Button } from '@/components/ui/button'
 import { useModelInfo } from '@/hooks/useApi'
 import type { ResultState } from '@/types/results'
-import { formatLakhCrore, formatRupees, withReadableDates } from '@/utils/format'
+import { formatDate, formatLakhCrore, formatRupees, withReadableDates } from '@/utils/format'
 import { loadEstimate } from '@/utils/lastEstimate'
 
 function Summary({ request, result }: ResultState) {
@@ -110,6 +110,11 @@ function Summary({ request, result }: ResultState) {
               </div>
             )}
           </dl>
+          <p data-testid="basis" className="text-sm leading-relaxed text-muted-foreground">
+            Worked out from the size, rooms and location you gave, learning from advertised prices up to{' '}
+            {formatDate(result.data_last_date)}, including {result.locality_listings.toLocaleString('en-PK')}{' '}
+            adverts from {result.location}. Estimate version {result.model_version}.
+          </p>
           <section aria-labelledby="limits-heading" className="rounded-xl bg-stone p-6">
             <h2 id="limits-heading" className="flex items-center gap-2 text-xl">
               <Info className="size-5" aria-hidden />

@@ -21,5 +21,7 @@ PROPERTY_TYPES = (
 MIN_SUPPORTED_ROWS = 50  # training rows needed to offer a city and property type
 FEW_LOCALITY_ROWS = 20  # below this a locality estimate carries a warning
 
+FEW_TYPE_ROWS = 5  # below this, too few homes of the requested type in the locality
+
 RANDOM_STATE = 42
 TEST_SIZE = 0.2

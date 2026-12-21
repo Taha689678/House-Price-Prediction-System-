@@ -8,7 +8,8 @@ import { useHealth } from '@/hooks/useApi'
 
 export function RootLayout() {
   const { pathname } = useLocation()
-  const unreachable = useHealth().isError
+  const health = useHealth()
+  const unavailable = health.isError || health.data?.model_available === false
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -20,7 +21,7 @@ export function RootLayout() {
         Skip to content
       </a>
       <Navbar />
-      {unreachable && (
+      {unavailable && (
         <p role="status" className="fixed inset-x-0 bottom-0 z-50 bg-destructive px-5 py-3 text-center text-sm text-white">
           Valuations are temporarily unavailable. Please try again shortly.
         </p>

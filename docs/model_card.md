@@ -1,15 +1,15 @@
-# Model card: house price model 2.0.0
+# Model card: house price model 3.0.0
 
 | | |
 |---|---|
 | Task | estimate the asking price (PKR) of a residential property |
-| Algorithm | Random Forest (150 trees) on log price |
+| Algorithm | Histogram Gradient Boosting predicting log price per marla, multiplied by area |
 | Inputs | area, bedrooms, bathrooms, city, locality, phase or block (optional), property type |
 | Preprocessing | inside the saved pipeline: median filling with markers; place names replaced by learned price levels (cross-fitted target encoding) |
-| Training data | 28,571 listings; test 6,833; see [dataset_sources.md](dataset_sources.md) |
-| Selection | lowest cross-validation MAE, fixed before training |
-| File | `backend/saved_models/house_price_model.joblib` (about 46 MB) with `model_metadata.json` |
-| Versions | `saved_models/versions/<version>/`; version 1 kept in `saved_models/backup_v1/` |
+| Training data | 28,615 listings; test 6,789; see [dataset_sources.md](dataset_sources.md) |
+| Selection | lowest cross-validation MAE; within 1% the simpler model wins (fixed before training) |
+| File | `backend/saved_models/house_price_model.joblib` (1.4 MB) with `model_metadata.json` |
+| Versions | `saved_models/versions/<version>/`; 2.0.0 is kept there, version 1 in `saved_models/backup_v1/` |
 
 ## Intended use
 
@@ -17,26 +17,44 @@ Coursework, demonstration, and a rough first idea of an asking price.
 
 **Not for** buying, selling, lending, tax or legal decisions.
 
-## Performance
+## Old and new on the same test
 
-Median error 14.5%, within 20% for 63% of test listings, R² 0.838, MAE PKR 17.3
-million. Weaker for localities it has not seen (25.7% median error), farm houses
-(37%) and Karachi (19.9%). Full tables:
-[model_evaluation_report.md](model_evaluation_report.md).
+Both designs were fitted on the same training rows and scored on the same 6,789
+test listings.
 
-## Which inputs matter
+| Measure | 2.0.0 design (Random Forest) | 3.0.0 |
+|---|---|---|
+| MAE, PKR million | 25.20 | **21.51** |
+| RMSE, PKR million | 67.69 | **57.71** |
+| R² | 0.752 | **0.819** |
+| Median error | 17.9% | **16.0%** |
+| Within 10% | 29.7% | **32.6%** |
+| Within 20% | 54.6% | **59.4%** |
 
-Area most, then locality, city, phase or block, bedrooms, property type and
-bathrooms (test-set permutation importance).
+The MAE gain is PKR 3.0 to 4.4 million (95% bootstrap interval). Version 2.0.0
+was published with 14.5% and MAE 17.3 million, measured on an easier split in
+which re-listed homes could appear on both sides.
+
+On separately collected listings the published 2.0.0 and 3.0.0 are close:
+Lahore MAE 18.1 to 17.7 million; Islamabad MAE 19.0 to **20.7** million (worse),
+with the same median error (12.4%).
+
+## By city (median error)
+
+Faisalabad 10.3%, Islamabad 14.2%, Karachi 16.7%, Lahore 17.4%, Rawalpindi 18.1%.
+A city left out of training entirely scores 21% to 45%.
 
 ## Known problems
 
-- Raising only the area occasionally lowers the estimate slightly (5 of 160
-  steps in a check of 40 Lahore localities). A monotonic model was tried and had
-  a slightly higher error, so the rule did not select it.
-- The likely range held 78% of test listings; it is not specific to one property.
-- Bedrooms and bathrooms are sometimes wrong or missing in the adverts.
-- The leading algorithms differ by under 1% in cross-validation error.
+- Very large plots can be far too high: a 200 marla house in Faisalabad was
+  estimated at PKR 1.04 billion against an asking price of 260 million. This
+  makes Faisalabad's R² negative although its typical error is low. The API warns
+  when the size is outside what 98 in 100 training homes of that type have.
+- Farm House (43% median error) and Penthouse (25%) estimates are weak.
+- Localities not seen in training score 24% median error, so the app refuses them.
+- The likely range held 78% of test listings; it is per city, not per property.
+- No condition, age, floor, furnishing or corner position: the data lacks them.
+- The leading candidates differ by under 1% in cross-validation error.
 
 ## Fairness and ethics
 

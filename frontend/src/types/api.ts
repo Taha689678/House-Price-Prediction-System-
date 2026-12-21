@@ -2,6 +2,7 @@
 export interface HealthResponse {
   status: string
   service: string
+  model_available: boolean
 }
 
 export interface PredictionRequest {
@@ -50,7 +51,7 @@ export interface ModelInfoResponse {
   test_rows: number | null
   metrics: Scores
   baseline_metrics: Scores
-  comparison: { model: string; log_target: boolean; mae: number; rmse: number; r2: number }[]
+  comparison: { model: string; target: string; mae: number; rmse: number; r2: number }[]
   feature_importance: Scores
   evaluation: {
     by_city?: Record<string, Scores>

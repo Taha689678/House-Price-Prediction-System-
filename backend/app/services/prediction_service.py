@@ -16,7 +16,7 @@ from app.schemas.prediction import (
     PredictionResponse,
 )
 from app.services.model_service import ModelService
-from ml.features import FEW_LOCALITY_ROWS, MIN_SUPPORTED_ROWS
+from ml.features import FEW_LOCALITY_ROWS, FEW_TYPE_ROWS, MIN_SUPPORTED_ROWS
 from ml.localities import LocalityError, resolve_locality
 from ml.predict import predict_price
 from ml.sources import PRICE_LIMITS
@@ -60,7 +60,9 @@ def _check_request(request: PredictionRequest, metadata: dict[str, Any]) -> tupl
     return location, sublocation
 
 
-def _warnings(request: PredictionRequest, listings: int, last_date: str) -> list[str]:
+def _warnings(
+    request: PredictionRequest, listings: int, of_type: int, last_date: str
+) -> list[str]:
     notes = [
         f"Based on asking prices listed up to {last_date}, not on completed sales. "
         "This is not a property valuation."
@@ -71,14 +73,28 @@ def _warnings(request: PredictionRequest, listings: int, last_date: str) -> list
         notes.append(
             f"Only {listings} listings from this locality were used, so treat this with care."
         )
+    if listings >= FEW_LOCALITY_ROWS and of_type < FEW_TYPE_ROWS:
+        notes.append(
+            f"Only {of_type} of this type from this locality were used, so treat this with care."
+        )
     if request.city == "Karachi":
         notes.append("Karachi is based on a much smaller, one-week sample of houses.")
     return notes
 
 
+def _size_warning(request: PredictionRequest, usual: list[float] | None) -> list[str]:
+    if usual is None or usual[0] <= request.area_marla <= usual[1]:
+        return []
+    return [
+        f"This is an unusual size: most homes of this type in our data are {usual[0]:g} to "
+        f"{usual[1]:g} marla. The estimate can be far off."
+    ]
+
+
 def make_prediction(request: PredictionRequest, model_service: ModelService) -> PredictionResponse:
     model, metadata = model_service.load()
     location, sublocation = _check_request(request, metadata)
+    usual = metadata.get("typical_area", {}).get(request.property_type)
 
     features = {**request.model_dump(), "location": location, "sublocation": sublocation}
     price = predict_price(model, features)
@@ -88,12 +104,14 @@ def make_prediction(request: PredictionRequest, model_service: ModelService) -> 
         )
 
     evaluation = metadata["evaluation"]
-    listings = metadata["catalogue"][request.city][location]["listings"]
+    entry = metadata["catalogue"][request.city][location]
+    listings = entry["listings"]
     data = metadata["data"]
+    spread = evaluation["range"].get("by_city", {}).get(request.city, evaluation["range"])
     return PredictionResponse(
         predicted_price=price,
-        price_low=price * evaluation["range"]["low_factor"],
-        price_high=price * evaluation["range"]["high_factor"],
+        price_low=price * spread["low_factor"],
+        price_high=price * spread["high_factor"],
         model_name=metadata["model_name"],
         model_version=metadata["model_version"],
         city=request.city,
@@ -105,7 +123,9 @@ def make_prediction(request: PredictionRequest, model_service: ModelService) -> 
         ),
         data_first_date=data["first_date"],
         data_last_date=data["last_date"],
-        warnings=_warnings(request, listings, data["last_date"]),
+        warnings=_warnings(
+            request, listings, entry["types"].get(request.property_type, 0), data["last_date"]
+        ) + _size_warning(request, usual),
     )
 
 

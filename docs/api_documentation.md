@@ -6,7 +6,7 @@ Base address: `http://localhost:8000/api`. Interactive page:
 ## GET /health
 
 ```json
-{ "status": "ok", "service": "House Price Prediction API" }
+{ "status": "ok", "service": "House Price Prediction API", "model_available": true }
 ```
 
 ## GET /localities?city=Lahore
@@ -48,13 +48,13 @@ The answer contains:
 | Field | Meaning |
 |---|---|
 | `predicted_price` | estimated asking price, PKR |
-| `price_low`, `price_high` | range that held about 8 in 10 test listings |
+| `price_low`, `price_high` | range for that city that held about 8 in 10 test listings |
 | `model_name`, `model_version` | which model answered |
 | `city`, `location`, `sublocation` | the place in its stored spelling |
 | `locality_listings` | training listings from that locality |
 | `typical_percent_error` | median test error for that city |
 | `data_first_date`, `data_last_date` | listing dates of the data |
-| `warnings` | limitations to show the user |
+| `warnings` | limitations to show the user, including unusual sizes and thinly covered places |
 
 The range is not a confidence level for your particular property.
 

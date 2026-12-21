@@ -6,6 +6,8 @@ model, so imputers, scalers and encoders learn from training rows only.
 
 import numpy as np
 import pandas as pd
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import GroupShuffleSplit, KFold
@@ -34,10 +36,26 @@ def property_groups(X: pd.DataFrame) -> pd.Series:
     return values.agg("|".join, axis=1)
 
 
+def listing_groups(data: pd.DataFrame) -> np.ndarray:
+    """One label per home, so a re-listed home stays on one side of a split.
+
+    Rows are linked when their inputs are identical, or when place, type, size
+    and price all match (the same advert posted again with other room counts).
+    """
+    same_inputs = property_groups(data)
+    keys = data[["city", "location", "property_type", "area_marla", TARGET_COLUMN]]
+    same_advert = keys.astype(str).agg("|".join, axis=1)
+    first = pd.factorize(same_inputs)[0]
+    second = pd.factorize(same_advert)[0] + first.max() + 1
+    nodes = second.max() + 1
+    links = coo_matrix((np.ones(len(data)), (first, second)), shape=(nodes, nodes))
+    return connected_components(links, directed=False)[1][first]
+
+
 def split_data(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     """Return X_train, X_test, y_train, y_test."""
     splitter = GroupShuffleSplit(n_splits=1, test_size=TEST_SIZE, random_state=RANDOM_STATE)
-    train_rows, test_rows = next(splitter.split(data, groups=property_groups(data)))
+    train_rows, test_rows = next(splitter.split(data, groups=listing_groups(data)))
     X, y = data[FEATURE_COLUMNS], data[TARGET_COLUMN]
     return X.iloc[train_rows], X.iloc[test_rows], y.iloc[train_rows], y.iloc[test_rows]
 

@@ -21,7 +21,7 @@ AREA_RANGE = (1, 400)  # marla; 400 marla = 20 kanal
 MAX_ROOMS = 12
 
 # Row numbers in For_EDA_dataset.csv whose raw area text ("4,450 Kanal") was
-# converted wrongly. See docs/dataset_inspection_report.md, section 5.
+# converted wrongly. See docs/archive/dataset_inspection_report.md, section 5.
 KNOWN_BAD_AREA_ROWS = (97553, 126146, 145363, 146371, 146669, 161371, 163004)
 
 LOCATION_SPELLINGS = {

@@ -1,13 +1,20 @@
 """Regression metrics and the matching cross-validation scorers."""
 
 import numpy as np
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
+
+
+def _median_percent_error(y_true, y_pred) -> float:
+    y_true = np.asarray(y_true, dtype=float)
+    return float(np.median(np.abs(y_true - y_pred) / y_true) * 100)
+
 
 # Scikit-learn scorers are "higher is better", so errors come back negated.
 CV_SCORING = {
     "mae": "neg_mean_absolute_error",
     "rmse": "neg_root_mean_squared_error",
     "r2": "r2",
+    "median_percent_error": make_scorer(_median_percent_error, greater_is_better=False),
 }
 
 

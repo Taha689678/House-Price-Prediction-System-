@@ -1,5 +1,7 @@
 # Project completion report (21 December 2026)
 
+> Describes version 2.0.0. For the current state see [final_report.md](../final_report.md).
+
 ## 1. What was done
 
 The project moved from 2018–2019 data to 2026 listings, with new cleaning,
@@ -12,7 +14,7 @@ Two GitHub snapshots of Zameen.com listings: October 2026 (Lahore, Islamabad,
 Rawalpindi, Faisalabad) and the Karachi part of a November 2026 file. They were
 chosen for recency, size, locality detail and dates. **Neither has a licence.**
 Two other samples were used only for outside testing. Details:
-[dataset_sources.md](dataset_sources.md), [comparison](dataset_comparison_2026.md).
+[dataset_sources.md](../dataset_sources.md), [comparison](../dataset_comparison_2026.md).
 
 ## 3. Before and after
 
@@ -30,7 +32,7 @@ those numbers are not comparable with the new ones.
 
 Random Forest 2.0.0: MAE PKR 17.3 million, RMSE 49.4 million, R² 0.838, median
 error PKR 5.0 million (14.5%), within 10% for 37% and within 20% for 63% of
-6,833 test listings. [Evaluation](model_evaluation_report.md).
+6,833 test listings. [Evaluation](../model_evaluation_report.md).
 
 ## 5. Files
 
@@ -44,7 +46,7 @@ starting point.
 
 ## 6. Tests
 
-[testing_report.md](testing_report.md).
+[testing_report.md](../testing_report.md).
 
 ## 7. Acceptance checklist
 
@@ -83,4 +85,4 @@ On this computer, from the project root:
 .\start.ps1
 ```
 
-Then open http://localhost:5173. First-time setup: [README](../README.md).
+Then open http://localhost:5173. First-time setup: [README](../../README.md).

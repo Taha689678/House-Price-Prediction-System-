@@ -199,3 +199,72 @@ def test_cors_allows_only_configured_origins(client):
 
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
     assert "access-control-allow-origin" not in blocked.headers
+
+
+def test_range_uses_the_city_factors_when_the_model_has_them(tmp_path):
+    metadata = json.loads(json.dumps(METADATA))
+    metadata["evaluation"]["range"]["by_city"] = {
+        "Lahore": {"low_factor": 0.9, "high_factor": 1.1}}
+    body = post(make_client(tmp_path, metadata=metadata)).json()
+    app.dependency_overrides.clear()
+
+    assert (body["price_low"], body["price_high"]) == pytest.approx((45_000_000, 55_000_000))
+
+
+def test_a_part_of_a_locality_that_is_unknown_is_refused(client):
+    response = post(client, sublocation="Phase 99")
+
+    assert response.status_code == 422
+    assert "leave it empty" in response.json()["detail"].lower()
+
+
+def test_a_corrupt_model_file_is_reported_without_internal_details(tmp_path):
+    client = make_client(tmp_path)
+    (tmp_path / "model.joblib").write_bytes(b"not a model")
+
+    response = post(client)
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert "Traceback" not in response.text and str(tmp_path) not in response.text
+
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity"])
+def test_non_numbers_are_rejected_cleanly(client, literal):
+    body = json.dumps(VALID_REQUEST).replace('"area_marla": 10', f'"area_marla": {literal}')
+
+    response = client.post(
+        "/api/predict", content=body, headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 422
+
+
+def test_health_says_whether_a_model_is_ready(client, no_model):
+    assert no_model.get("/api/health").json()["model_available"] is False
+
+
+def test_a_type_that_is_rare_in_the_locality_is_flagged(client):
+    metadata_warnings = post(client, location="DHA Defence").json()["warnings"]
+
+    assert not any("of this type" in w for w in metadata_warnings)
+
+
+def test_rare_type_warning(tmp_path):
+    metadata = json.loads(json.dumps(METADATA))
+    metadata["catalogue"]["Lahore"]["DHA Defence"]["types"] = {"House": 2, "Flat": 148}
+    body = post(make_client(tmp_path, metadata=metadata)).json()
+    app.dependency_overrides.clear()
+
+    assert any("only 2 of this type" in w.lower() for w in body["warnings"])
+
+
+def test_an_unusually_large_home_is_flagged(tmp_path):
+    metadata = {**METADATA, "typical_area": {"House": [3, 40]}}
+    client = make_client(tmp_path, metadata=metadata)
+
+    usual = post(client, area_marla=10).json()["warnings"]
+    unusual = post(client, area_marla=60).json()["warnings"]
+    app.dependency_overrides.clear()
+
+    assert not any("unusual size" in w.lower() for w in usual)
+    assert any("unusual size" in w.lower() for w in unusual)

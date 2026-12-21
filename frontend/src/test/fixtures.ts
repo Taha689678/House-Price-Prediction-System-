@@ -16,8 +16,8 @@ export const modelInfo: ModelInfoResponse = {
   },
   baseline_metrics: { mae: 9_000_000 },
   comparison: [
-    { model: 'linear_regression', log_target: true, mae: 3_000_000, rmse: 8_000_000, r2: 0.4 },
-    { model: 'hist_gradient_boosting', log_target: true, mae: 1_400_000, rmse: 6_000_000, r2: 0.55 },
+    { model: 'linear_regression', target: 'price', mae: 3_000_000, rmse: 8_000_000, r2: 0.4 },
+    { model: 'hist_gradient_boosting', target: 'price', mae: 1_400_000, rmse: 6_000_000, r2: 0.55 },
   ],
   feature_importance: { area_marla: 5_000_000, location: 2_000_000 },
   evaluation: {

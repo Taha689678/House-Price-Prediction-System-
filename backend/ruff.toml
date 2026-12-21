@@ -1,0 +1,7 @@
+exclude = ["ml/notebooks"]
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# FastAPI declares dependencies as default arguments.
+extend-ignore = ["B008"]

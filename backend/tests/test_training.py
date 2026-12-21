@@ -9,9 +9,10 @@ import pytest
 
 from ml.evaluate import regression_metrics
 from ml.features import FEATURE_COLUMNS
+from ml.models import build_estimator
 from ml.predict import predict_price
 from ml.preprocessing import add_place_keys, property_groups, split_data
-from ml.train import save_version, publish_version, train
+from ml.train import choose_winner, publish_version, save_version, train
 
 
 def fake_listings(rows: int = 400) -> pd.DataFrame:
@@ -69,11 +70,74 @@ def test_five_algorithms_are_compared(result):
     }
 
 
-def test_winner_has_the_lowest_cross_validation_mae(result):
-    best = min(result.metadata["comparison"], key=lambda row: row["mae"])
+def test_winner_is_within_one_percent_of_the_best_cross_validation_mae(result):
+    best = min(row["mae"] for row in result.metadata["comparison"])
+    chosen = choose_winner(result.metadata["comparison"])
 
-    assert (result.metadata["model_name"], result.metadata["log_target"]) == (
-        best["model"], best["log_target"])
+    assert (result.metadata["model_name"], result.metadata["target"]) == (
+        chosen["model"], chosen["target"])
+    assert chosen["mae"] <= best * 1.01
+
+
+def test_a_negligible_difference_goes_to_the_simpler_model():
+    rows = [
+        {"model": "random_forest", "target": "price", "mae": 100.0},
+        {"model": "hist_gradient_boosting", "target": "log_price", "mae": 100.9},
+        {"model": "decision_tree", "target": "price", "mae": 130.0},
+    ]
+
+    assert choose_winner(rows)["model"] == "hist_gradient_boosting"
+
+
+def test_a_clear_difference_goes_to_the_more_accurate_model():
+    rows = [
+        {"model": "random_forest", "target": "price", "mae": 100.0},
+        {"model": "hist_gradient_boosting", "target": "price", "mae": 103.0},
+    ]
+
+    assert choose_winner(rows)["model"] == "random_forest"
+
+
+def test_relisted_homes_never_straddle_the_split():
+    """Same place, type, size and price is treated as one home, whatever the rooms say."""
+    data = fake_listings()
+    twins = data.copy()
+    twins["bedrooms"] = twins["bedrooms"] + 1
+    both = pd.concat([data, twins], ignore_index=True)
+
+    X_train, X_test, y_train, y_test = split_data(both)
+
+    key = ["city", "location", "property_type", "area_marla", "price"]
+    train_keys = set(map(tuple, X_train.assign(price=y_train)[key].to_numpy()))
+    test_keys = set(map(tuple, X_test.assign(price=y_test)[key].to_numpy()))
+    assert not train_keys & test_keys
+
+
+def test_price_per_marla_target_scales_with_the_plot():
+    data = fake_listings()
+    data["price"] = data["area_marla"] * 2_000_000.0
+    estimator, _ = build_estimator("linear_regression", "log_price_per_marla")
+    estimator.fit(data[FEATURE_COLUMNS], data["price"])
+
+    predicted = estimator.predict(data[FEATURE_COLUMNS])
+
+    assert predicted == pytest.approx(data["price"].to_numpy(), rel=1e-6)
+
+
+def test_extra_trees_and_each_target_are_compared(result):
+    compared = {(row["model"], row["target"]) for row in result.metadata["comparison"]}
+
+    assert ("extra_trees", "log_price_per_marla") in compared
+    assert ("random_forest", "price") in compared
+    assert ("hist_gradient_boosting_monotonic", "log_price_per_marla") not in compared
+
+
+def test_each_city_with_enough_test_rows_gets_its_own_range(result):
+    ranges = result.metadata["evaluation"]["range"]
+
+    assert ranges["low_factor"] < 1 < ranges["high_factor"]
+    for city in ranges.get("by_city", {}).values():
+        assert 0 < city["low_factor"] < city["high_factor"]
 
 
 def test_metrics_cover_money_and_percentages():
@@ -118,3 +182,9 @@ def test_saved_version_reloads_and_is_published_only_on_request(result, tmp_path
     assert metadata["model_version"] == "9.9.9"
     assert predict_price(model, features) == pytest.approx(
         predict_price(result.model, features))
+
+
+def test_the_usual_size_range_is_recorded_per_type(result):
+    low, high = result.metadata["typical_area"]["House"]
+
+    assert 3 <= low < high <= 20

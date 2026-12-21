@@ -68,6 +68,21 @@ since started blocking automated clients, and we did not try to get around that.
 https://huggingface.co/datasets/Hasnatkhan010/zameen-com-scrape-data — 500
 Islamabad rows, card says MIT. Too small and prices and areas are free text.
 
+## Checked again on 22 December 2026
+
+No newer dataset with clear permission was found, so the training data is
+unchanged. Pages were read; none of these files was downloaded or tested.
+
+| Candidate | Licence as stated | Period | Why not used |
+|---|---|---|---|
+| [Open Data Pakistan](https://opendata.com.pk/dataset/property-data-for-pakistan) | CC BY | appears to be the 2018–2019 Zameen file | old; adding 2018–2019 data did not help |
+| [Zenodo 17476038](https://zenodo.org/records/17476038), Touseef Tahir | CC BY 4.0 | 2020–2024, Lahore only, about 50,000 | older than the training data and one city |
+| Kaggle Zameen uploads | various, not verified | mostly 2018–2023 | old; download needs an account |
+
+The licence shown by an uploader does not prove the listing site allows reuse.
+Zameen's [terms page](https://www.zameen.com/terms.html) was only partly readable;
+nothing in the text read grants reuse.
+
 ## Historical data (kept unchanged)
 
 | File | Rows | Dates | Note |
