@@ -1,18 +1,22 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { RootLayout } from '@/layouts/RootLayout'
 import { AboutPage } from '@/pages/AboutPage'
 import { AnalyticsPage } from '@/pages/AnalyticsPage'
 import { HomePage } from '@/pages/HomePage'
-import { getModelInfo } from '@/services/predictionService'
-import { modelInfo } from '@/test/fixtures'
+import { getHealth, getLocalities, getModelInfo } from '@/services/predictionService'
+import { localities, modelInfo } from '@/test/fixtures'
+import { JARGON } from '@/test/noJargon'
 
 vi.mock('@/services/predictionService')
 
 // Charts need layout measurements that jsdom does not provide.
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+// Newer browsers return a promise from scrollTo.
+vi.stubGlobal('scrollTo', () => Promise.resolve())
 
 function renderPage(page: React.ReactNode) {
   render(
@@ -24,6 +28,8 @@ function renderPage(page: React.ReactNode) {
 
 beforeEach(() => {
   vi.mocked(getModelInfo).mockResolvedValue(modelInfo)
+  vi.mocked(getLocalities).mockResolvedValue(localities)
+  vi.mocked(getHealth).mockResolvedValue({ status: 'ok', service: 'test' })
 })
 
 afterEach(() => {
@@ -31,38 +37,58 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('pages that show data from the API', () => {
-  it('lists dataset figures, model comparison and city scores', async () => {
+describe('pages a visitor reads', () => {
+  it('shows market figures and the busiest localities without technical terms', async () => {
     renderPage(<AnalyticsPage />)
 
     expect(await screen.findByText('1,000')).toBeTruthy()
-    expect(screen.getByText('PKR 30,000,000')).toBeTruthy()
-    const comparison = screen.getByRole('table', { name: 'Model comparison' })
-    expect(within(comparison).getByText('Linear Regression')).toBeTruthy()
-    const cities = screen.getByRole('table', { name: 'Accuracy by city' })
-    expect(within(cities).getByText('11.1%')).toBeTruthy()
-    expect(screen.getByRole('table', { name: 'Harder tests' })).toBeTruthy()
+    expect(await screen.findByText('DHA Defence')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(JARGON)
   })
 
-  it('shows the API message when there is no model', async () => {
-    vi.mocked(getModelInfo).mockResolvedValue({
-      ...modelInfo, available: false, message: 'No trained model is available.', metrics: {},
-    })
+  it('changes the localities when another city is chosen', async () => {
     renderPage(<AnalyticsPage />)
 
-    expect(await screen.findByText('No trained model is available.')).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: 'Karachi' }))
+    await screen.findByText('DHA Defence')
+    expect(getLocalities).toHaveBeenLastCalledWith('Karachi')
   })
 
-  it('takes dates and row counts on the home page from the API', async () => {
+  it('says so when market figures are not available', async () => {
+    vi.mocked(getModelInfo).mockResolvedValue({ ...modelInfo, available: false, data: {} })
+    renderPage(<AnalyticsPage />)
+
+    expect(await screen.findByText(/Market figures are not available/)).toBeTruthy()
+  })
+
+  it('takes dates and listing counts on the home page from the service', async () => {
     renderPage(<HomePage />)
 
-    expect(await screen.findByText(/1,000 listings/)).toBeTruthy()
+    expect(await screen.findByText('1,000')).toBeTruthy()
     expect(screen.getByText(/27 November 2026/)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(JARGON)
   })
 
-  it('describes the current data on the about page', async () => {
+  it('explains accuracy on the about page in plain words', async () => {
     renderPage(<AboutPage />)
 
-    expect(await screen.findByText(/1,000 listings/)).toBeTruthy()
+    expect(await screen.findByText('11%')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(JARGON)
+  })
+
+  it('shows no technical status, and opens the menu on small screens', async () => {
+    renderPage(<RootLayout />)
+    const menu = screen.getByRole('button', { name: 'Open menu' })
+
+    fireEvent.click(menu)
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
+    expect(document.body.textContent).not.toMatch(JARGON)
+  })
+
+  it('warns when valuations are unreachable', async () => {
+    vi.mocked(getHealth).mockRejectedValue(new Error('down'))
+    renderPage(<RootLayout />)
+
+    expect(await screen.findByText(/temporarily unavailable/, {}, { timeout: 4000 })).toBeTruthy()
   })
 })

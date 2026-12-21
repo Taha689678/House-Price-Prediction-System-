@@ -42,7 +42,7 @@ function fillRest() {
   change('Bathrooms', '4')
 }
 
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Estimate price' }))
+const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Get estimate' }))
 
 beforeEach(() => {
   vi.mocked(getModelInfo).mockResolvedValue(modelInfo)
@@ -96,6 +96,13 @@ describe('PredictionForm', () => {
     expect(predictPrice).not.toHaveBeenCalled()
   })
 
+  it('steps rooms up and down with buttons', () => {
+    renderForm()
+    change('Bedrooms', '3')
+    fireEvent.click(screen.getByRole('button', { name: 'One more bedroom' }))
+    expect((screen.getByLabelText('Bedrooms') as HTMLInputElement).value).toBe('4')
+  })
+
   it('shows validation messages for empty fields', async () => {
     renderForm()
     submit()
@@ -114,7 +121,7 @@ describe('PredictionForm', () => {
     fillRest()
     submit()
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Estimate price' }).hasAttribute('disabled')).toBe(true))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Get estimate' }).hasAttribute('disabled')).toBe(true))
     fail(new Error('down'))
     expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong')
   })

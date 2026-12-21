@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 const MARLA_PER_KANAL = 20
 const SIDE = 240
@@ -24,14 +24,14 @@ export function PlotPlan({ marla }: { marla: number }) {
           </pattern>
         </defs>
         <rect width={SIDE} height={SIDE} fill="url(#survey-grid)" stroke="var(--input)" strokeDasharray="6 4" />
-        <motion.rect
+        <m.rect
           x={0}
           initial={false}
           animate={{ y: SIDE - size, width: size, height: size }}
           transition={{ type: 'spring', stiffness: 160, damping: 22 }}
-          fill="var(--primary)"
+          fill="var(--charcoal)"
           fillOpacity={0.14}
-          stroke="var(--primary)"
+          stroke="var(--charcoal)"
           strokeWidth={3}
         />
       </svg>

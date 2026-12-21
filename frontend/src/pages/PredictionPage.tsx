@@ -4,8 +4,13 @@ import { PredictionForm } from '@/components/PredictionForm'
 export function PredictionPage() {
   return (
     <>
-      <PageHeader title="Estimate a price" description="Estimates come from asking prices in property listings, not from completed sales." />
-      <PredictionForm />
+      <PageHeader
+        title="Value your property"
+        description="Tell us where it is and what it is. The estimate reflects what sellers have been asking for similar homes."
+      />
+      <div className="shell pb-24">
+        <PredictionForm />
+      </div>
     </>
   )
 }

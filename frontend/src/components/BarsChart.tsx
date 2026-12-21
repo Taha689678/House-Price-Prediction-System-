@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 interface BarsChartProps {
   data: { name: string; value: number }[]
@@ -11,14 +11,17 @@ export function BarsChart({ data, format, label }: BarsChartProps) {
   const sorted = [...data].sort((a, b) => b.value - a.value)
 
   return (
-    <div style={{ height: sorted.length * 38 + 48 }}>
+    <div style={{ height: sorted.length * 52 + 40 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={sorted} layout="vertical" margin={{ left: 8, right: 16 }}>
-          <CartesianGrid horizontal={false} stroke="var(--border)" />
-          <XAxis type="number" tickFormatter={format} />
-          <YAxis type="category" dataKey="name" width={150} />
-          <Tooltip formatter={(value) => format(Number(value))} />
-          <Bar dataKey="value" name={label} fill="var(--primary)" maxBarSize={22} radius={[0, 4, 4, 0]} />
+        <BarChart data={sorted} layout="vertical" margin={{ left: 0, right: 24 }}>
+          <XAxis type="number" tickFormatter={format} axisLine={false} tickLine={false} tick={{ fill: 'var(--slate)', fontSize: 12 }} />
+          <YAxis type="category" dataKey="name" width={100} axisLine={false} tickLine={false} tick={{ fill: 'var(--charcoal)', fontSize: 14 }} />
+          <Tooltip
+            cursor={{ fill: 'var(--stone)' }}
+            formatter={(value) => format(Number(value))}
+            contentStyle={{ borderRadius: 4, border: '1px solid var(--border)' }}
+          />
+          <Bar dataKey="value" name={label} fill="#4d5f53" barSize={22} radius={[0, 2, 2, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

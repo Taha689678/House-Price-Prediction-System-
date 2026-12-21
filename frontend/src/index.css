@@ -1,34 +1,45 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/playfair-display";
 
-/* Design tokens used by the shadcn/ui components */
+/* Charcoal, ivory, stone, sage and champagne: the materials of the architecture shown. */
 :root {
-  --radius: 0.5rem;
-  --background: #f3f6f4;
-  --foreground: #10221f;
+  --radius: 0.25rem;
+  --charcoal: #171b1c;
+  --ivory: #f5f2eb;
+  --stone: #e8e5dd;
+  --sage: #89988a;
+  --champagne: #c5a77b;
+  --slate: #5a6160;
+
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
   --card: #ffffff;
-  --card-foreground: #10221f;
+  --card-foreground: var(--charcoal);
   --popover: #ffffff;
-  --popover-foreground: #10221f;
-  --primary: #0e4a41;
-  --primary-foreground: #f4faf7;
-  --secondary: #e4ece8;
-  --secondary-foreground: #10221f;
-  --muted: #e9efec;
-  --muted-foreground: #53665f;
-  --accent: #e4ece8;
-  --accent-foreground: #10221f;
-  --destructive: #a5341f;
-  --border: #d3ded9;
-  --input: #c3d1cb;
-  --ring: #0e4a41;
-  --brass: #c08a1e;
+  --popover-foreground: var(--charcoal);
+  --primary: var(--charcoal);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--stone);
+  --secondary-foreground: var(--charcoal);
+  --muted: var(--stone);
+  --muted-foreground: var(--slate);
+  --accent: var(--stone);
+  --accent-foreground: var(--charcoal);
+  --destructive: #9c3b26;
+  --border: #d8d4c9;
+  --input: #c4bfb1;
+  --ring: #7d6134;
 }
 
 @theme inline {
-  --font-sans: "Public Sans Variable", sans-serif;
-  --font-display: "Bricolage Grotesque Variable", sans-serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, serif;
+  --color-charcoal: var(--charcoal);
+  --color-ivory: var(--ivory);
+  --color-stone: var(--stone);
+  --color-sage: var(--sage);
+  --color-champagne: var(--champagne);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -47,21 +58,38 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-brass: var(--brass);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 2px;
+  --radius-md: var(--radius);
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "lnum";
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight text-balance;
+    @apply font-display text-balance;
+    letter-spacing: -0.012em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .field-control {
+    @apply h-12 w-full rounded-md border border-input bg-white px-3.5 text-base transition-[border-color,box-shadow] outline-none
+      focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-champagne/40 aria-invalid:border-destructive;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-md bg-stone;
   }
 }

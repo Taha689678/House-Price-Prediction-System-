@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 // The numbers below are test inputs standing in for API responses.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ResultsPage } from '@/pages/ResultsPage'
 import { getModelInfo } from '@/services/predictionService'
 import { modelInfo, prediction } from '@/test/fixtures'
+import { JARGON } from '@/test/noJargon'
+import { saveEstimate } from '@/utils/lastEstimate'
 
 vi.mock('@/services/predictionService')
 
@@ -43,6 +45,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  sessionStorage.clear()
   vi.resetAllMocks()
 })
 
@@ -54,7 +57,7 @@ describe('ResultsPage', () => {
     expect(screen.getByText('1.23 crore')).toBeTruthy()
   })
 
-  it('shows every submitted detail and the model name', () => {
+  it('shows every submitted detail', () => {
     renderPage()
 
     expect(valueOf('City')).toBe('Karachi')
@@ -63,66 +66,48 @@ describe('ResultsPage', () => {
     expect(valueOf('Area')).toBe('7.5 marla')
     expect(valueOf('Bedrooms')).toBe('3')
     expect(valueOf('Bathrooms')).toBe('2')
-    expect(screen.getByText(/Hist Gradient Boosting/)).toBeTruthy()
   })
 
-  it('shows the range, model version, data dates and warnings', () => {
+  it('shows the range, the warnings with readable dates, and that it is an estimate', () => {
     renderPage()
 
     expect(screen.getByText(/1\.00 crore to 1\.50 crore/)).toBeTruthy()
-    expect(screen.getByText(/version 9\.9\.9/)).toBeTruthy()
-    expect(screen.getByText(/1 September 2026 to 27 November 2026/)).toBeTruthy()
-    expect(screen.getByText(/not on completed sales/)).toBeTruthy()
+    expect(screen.getByText(/listed up to 27 November 2026/)).toBeTruthy()
+    expect(screen.getByText(/not a guaranteed market price/)).toBeTruthy()
   })
 
-  it('offers another prediction', () => {
+  it('explains accuracy in plain words, without technical terms', () => {
     renderPage()
 
-    const link = screen.getByRole('link', { name: 'Make another prediction' })
+    expect(screen.getByText(/half of our Karachi estimates were within 17%/)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(JARGON)
+  })
+
+  it('compares with the typical asking price in the city', async () => {
+    renderPage()
+
+    expect(await screen.findByText('3.50 crore')).toBeTruthy()
+  })
+
+  it('offers another estimate', () => {
+    renderPage()
+
+    const link = screen.getByRole('link', { name: 'Value another property' })
     expect(link.getAttribute('href')).toBe('/predict')
   })
 
-  it('shows a loading state while metrics are on the way', () => {
-    vi.mocked(getModelInfo).mockReturnValue(new Promise(() => {}))
-    renderPage()
-
-    expect(screen.getByRole('status').textContent).toContain('Loading model performance')
-  })
-
-  it('shows the metrics the API reports', async () => {
-    renderPage()
-    await screen.findByText('R²', { selector: 'dt' })
-
-    expect(valueOf('R²')).toBe('0.512')
-    expect(valueOf('Mean absolute error (MAE)')).toBe('PKR 1,500,000')
-    expect(valueOf('Root mean squared error (RMSE)')).toBe('PKR 6,300,000')
-    expect(valueOf('Mean squared error (MSE)')).toBe('4.00 × 10¹³')
-    expect(valueOf('Typical error')).toBe('33%')
-    expect(valueOf('Within 20%')).toBe('41%')
-  })
-
-  it('keeps the price visible when metrics fail, and can retry', async () => {
+  it('keeps the price visible when market figures fail to load', () => {
     vi.mocked(getModelInfo).mockRejectedValue(new Error('down'))
     renderPage()
 
-    const alert = await screen.findByRole('alert', {}, { timeout: 4000 })
     expect(screen.getByText('PKR 12,345,678')).toBeTruthy()
-
-    vi.mocked(getModelInfo).mockResolvedValue(modelInfo)
-    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByText('R²', { selector: 'dt' })).toBeTruthy()
   })
 
-  it('says so when the API has no trained model', async () => {
-    vi.mocked(getModelInfo).mockResolvedValue({
-      ...modelInfo,
-      available: false,
-      message: 'No trained model is available.',
-      metrics: {},
-    })
-    renderPage()
+  it('brings back the last estimate after navigating away', () => {
+    saveEstimate(state)
+    renderPage(null)
 
-    expect(await screen.findByText('No trained model is available.')).toBeTruthy()
+    expect(screen.getByText('PKR 12,345,678')).toBeTruthy()
   })
 
   it.each([

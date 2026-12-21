@@ -11,21 +11,6 @@ export function formatLakhCrore(amount: number) {
   return rupees.format(amount)
 }
 
-/** "gradient_boosting" becomes "Gradient Boosting". */
-export function formatModelName(name: string) {
-  return name
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
-
-/** 229761122829154 becomes "2.30 × 10¹⁴". */
-export function formatScientific(value: number) {
-  const [digits, exponent] = value.toExponential(2).split('e')
-  const raised = String(Number(exponent)).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)])
-  return `${digits} × 10${raised}`
-}
-
 const longDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -39,3 +24,6 @@ export function formatDate(isoDate: string) {
 }
 
 export const formatCount = (value: number) => rupees.format(value)
+
+/** Turns the ISO dates inside a message into readable ones. */
+export const withReadableDates = (message: string) => message.replace(/\d{4}-\d{2}-\d{2}/g, formatDate)

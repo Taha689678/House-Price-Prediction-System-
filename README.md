@@ -22,13 +22,14 @@ one through a web application that says what it does not know.
 
 - Price estimate with a likely range, data dates and warnings
 - Locality suggestions; unknown or wrong-city localities are refused
-- Analytics page: data figures, model comparison, errors by city
+- Markets page: asking prices by city and busiest localities
+- Photography, a 3D house preview and a phone-friendly layout ([details](docs/frontend_redesign.md))
 - Five cities: Lahore, Islamabad, Rawalpindi, Karachi (houses only), Faisalabad (houses only)
 
 ## Technology
 
 React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, Axios, TanStack
-Query, React Hook Form, Zod, Recharts, Framer Motion. Python 3.12, FastAPI,
+Query, React Hook Form, Zod, Recharts, Framer Motion, Three.js. Python 3.12, FastAPI,
 Pydantic, Uvicorn. Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Jupyter,
 Joblib. No database: see [docs/architecture.md](docs/architecture.md).
 
