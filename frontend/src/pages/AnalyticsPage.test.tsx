@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RootLayout } from '@/layouts/RootLayout'
+import { markSplashSeen } from '@/components/splash'
 import { AboutPage } from '@/pages/AboutPage'
 import { AnalyticsPage } from '@/pages/AnalyticsPage'
 import { HomePage } from '@/pages/HomePage'
@@ -27,6 +28,7 @@ function renderPage(page: React.ReactNode) {
 }
 
 beforeEach(() => {
+  markSplashSeen()
   vi.mocked(getModelInfo).mockResolvedValue(modelInfo)
   vi.mocked(getLocalities).mockResolvedValue(localities)
   vi.mocked(getHealth).mockResolvedValue({ status: 'ok', service: 'test', model_available: true })

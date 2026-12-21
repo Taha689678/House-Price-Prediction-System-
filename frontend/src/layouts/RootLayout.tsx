@@ -1,15 +1,23 @@
-import { m } from 'framer-motion'
-import { Suspense, useEffect } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Footer } from '@/components/Footer'
 import { Navbar } from '@/components/Navbar'
 import { PageSkeleton } from '@/components/PageSkeleton'
+import { SplashScreen } from '@/components/SplashScreen'
+import { markSplashSeen, shouldShowSplash, type SplashStatus } from '@/components/splash'
 import { useHealth } from '@/hooks/useApi'
 
 export function RootLayout() {
   const { pathname } = useLocation()
   const health = useHealth()
   const unavailable = health.isError || health.data?.model_available === false
+  const [splash, setSplash] = useState(shouldShowSplash)
+  const splashStatus: SplashStatus = health.isPending ? 'waiting' : unavailable ? 'unavailable' : 'ready'
+  const closeSplash = useCallback(() => {
+    markSplashSeen()
+    setSplash(false)
+  }, [])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -17,6 +25,7 @@ export function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AnimatePresence>{splash && <SplashScreen status={splashStatus} onDone={closeSplash} />}</AnimatePresence>
       <a href="#content" className="sr-only z-50 bg-charcoal p-3 text-ivory focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>

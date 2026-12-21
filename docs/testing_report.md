@@ -3,7 +3,7 @@
 | Check | Command | Result |
 |---|---|---|
 | Backend tests | `pytest` | 105 passed, 1 skipped |
-| Frontend tests | `npm test` | 25 passed in 3 files |
+| Frontend tests | `npm test` | 35 passed in 4 files |
 | Type check and build | `npm run build` | succeeded; Vite warns about two files over 500 kB |
 | Browser journey, Chrome and Edge, 1366 px and 375 px | `npm run e2e` | all checks passed |
 | Python packages | `pip check` | no broken requirements |
@@ -19,7 +19,7 @@ using the processor, and passed on the next runs.
 
 The browser journey covers: every page, an empty form, an unknown locality, a real
 estimate compared with the page, the markets chart, the mobile menu, console
-errors, sideways scrolling and the message shown when the API is unreachable.
+errors, sideways scrolling, the intro screen (appears, closes, does not repeat) and the message shown when the API is unreachable.
 Screenshots are in [screenshots/](screenshots/).
 
 ## Not tested

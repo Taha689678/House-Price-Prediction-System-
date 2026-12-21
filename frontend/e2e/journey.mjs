@@ -50,6 +50,19 @@ async function journey(browser, name, size) {
     await page.waitForTimeout(900) // entrance animations
   }
 
+  // The intro plays once per visit and closes by itself.
+  await page.goto(BASE + '/')
+  const skip = page.getByRole('button', { name: 'Skip intro' })
+  await skip.waitFor()
+  await page.waitForTimeout(1900)
+  await shot('intro')
+  check(await page.getByRole('status').filter({ hasText: /valuation service|Ready|unavailable/ }).first().isVisible(), `${label}: intro says what it is checking`)
+  const closed = await skip.waitFor({ state: 'detached', timeout: 10_000 }).then(() => true, () => false)
+  check(closed, `${label}: intro closes by itself`)
+  await page.reload()
+  await page.getByRole('heading', { name: /Discover what your property/ }).waitFor()
+  check(await skip.count() === 0, `${label}: intro does not repeat in the same visit`)
+
   await open('/', /Discover what your property/)
   await shot('home')
   await noSidewaysScroll(page, `${label} home`)

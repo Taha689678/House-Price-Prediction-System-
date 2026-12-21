@@ -33,6 +33,7 @@ one through a web application that says what it does not know.
 - Price estimate with a likely range, data dates and warnings
 - Locality suggestions; unknown or wrong-city localities are refused
 - Markets page: asking prices by city and busiest localities
+- An animated intro, shown once per visit, that waits for the valuation service (skippable; shorter with reduced motion)
 - Photography, a 3D house preview and a phone-friendly layout ([details](docs/frontend_redesign.md))
 - Five cities: Lahore, Islamabad, Rawalpindi, Karachi (houses only), Faisalabad (houses only)
 

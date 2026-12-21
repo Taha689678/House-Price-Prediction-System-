@@ -15,6 +15,15 @@ The web app was redesigned for home buyers and sellers. The API, model and data 
 Model names, scores, API status and model comparisons were removed from the screens. They remain in the
 reports in this folder and in `GET /api/model-info`.
 
+## Intro screen
+
+A line drawing of a house and a tower builds itself, windows light up in turn, and the
+name appears. Visitors can click windows, move the pointer to tilt the drawing, or skip
+with the button or Escape. It closes once the valuation service has answered (at least
+2.8 s, at most 6 s), says so if the service is unavailable, plays once per browser
+session, and is almost instant when reduced motion is preferred. Code:
+`components/SplashScreen.tsx`.
+
 ## Design
 
 Charcoal, ivory, stone, sage and champagne; Playfair Display for headings, Manrope for the interface.
@@ -26,7 +35,7 @@ is no model file to download; browsers without WebGL get the flat plot drawing.
 
 | Download (gzipped) | Size | When |
 |---|---|---|
-| Main script | 178 kB (was 222 kB) | first visit |
+| Main script | 183 kB (was 222 kB before the redesign; the intro screen adds about 5 kB) | first visit |
 | Valuation page | 41 kB | on visiting |
 | 3D renderer (`three`) | 135 kB | when a 3D view comes near |
 | Markets page with charts | 116 kB | on visiting |
