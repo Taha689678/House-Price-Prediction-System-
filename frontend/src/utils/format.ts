@@ -25,3 +25,17 @@ export function formatScientific(value: number) {
   const raised = String(Number(exponent)).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)])
   return `${digits} × 10${raised}`
 }
+
+const longDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** "2026-11-27" becomes "27 November 2026". */
+export function formatDate(isoDate: string) {
+  return longDate.format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
+}
+
+export const formatCount = (value: number) => rupees.format(value)

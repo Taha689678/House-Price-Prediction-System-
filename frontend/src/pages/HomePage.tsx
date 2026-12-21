@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom'
 import { PlotPlan } from '@/components/PlotPlan'
 import { Button } from '@/components/ui/button'
 import { useModelInfo } from '@/hooks/useApi'
+import { formatCount, formatDate } from '@/utils/format'
 
 const steps = [
-  { title: 'Describe the property', text: 'City, society, type, area in marla and rooms.' },
+  { title: 'Describe the property', text: 'City, locality, type, area in marla and rooms.' },
   { title: 'The model estimates', text: 'The same preprocessing used in training is applied to your values.' },
   { title: 'Read the result', text: 'A price in rupees, with the name of the model that produced it.' },
 ]
@@ -20,6 +21,12 @@ export function HomePage() {
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
             Enter the details of a property and get a machine learning estimate of its price.
           </p>
+          {model?.data.rows != null && model.data.last_date && (
+            <p className="mt-4 max-w-xl text-sm text-muted-foreground">
+              Built from {formatCount(model.data.rows)} listings in {Object.keys(model.data.cities ?? {}).length} cities,
+              listed up to {formatDate(model.data.last_date)}.
+            </p>
+          )}
           <Button asChild size="lg" className="mt-8">
             <Link to="/predict">Estimate a price</Link>
           </Button>

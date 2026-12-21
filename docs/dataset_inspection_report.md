@@ -1,5 +1,7 @@
 # Dataset Inspection Report
 
+> **Historical.** Inspection of the original 2018–2019 files. Statements about the application's fields are out of date.
+
 Inspected on 2026-12-21. The three CSV files were only read; nothing was changed,
 no records were generated and no model was trained.
 

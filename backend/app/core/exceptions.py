@@ -9,7 +9,11 @@ class ModelNotAvailableError(Exception):
 
 
 class UnreliableEstimateError(Exception):
-    """Raised when the model returns a price that cannot be real."""
+    """Raised when the data cannot support an estimate for this request."""
+
+    def __init__(self, message: str, suggestions: list[str] | None = None) -> None:
+        super().__init__(message)
+        self.suggestions = suggestions or []
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -22,4 +26,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(UnreliableEstimateError)
     async def handle_unreliable_estimate(_: Request, error: UnreliableEstimateError) -> JSONResponse:
-        return JSONResponse(status_code=422, content={"detail": str(error)})
+        return JSONResponse(
+            status_code=422,
+            content={"detail": str(error), "suggestions": error.suggestions},
+        )

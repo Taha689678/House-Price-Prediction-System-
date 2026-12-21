@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ResultsPage } from '@/pages/ResultsPage'
 import { getModelInfo } from '@/services/predictionService'
-import type { ModelInfoResponse } from '@/types/api'
+import { modelInfo, prediction } from '@/test/fixtures'
 
 vi.mock('@/services/predictionService')
 
@@ -19,17 +19,7 @@ const state = {
     bedrooms: 3,
     bathrooms: 2,
   },
-  result: { predicted_price: 12_345_678, currency: 'PKR', model_name: 'gradient_boosting' },
-}
-
-const modelInfo: ModelInfoResponse = {
-  available: true,
-  message: 'A trained model is available.',
-  model_name: 'gradient_boosting',
-  trained_at: '2030-01-15T09:00:00+00:00',
-  features: [],
-  metrics: { mae: 1_500_000, mse: 4e13, rmse: 6_300_000, r2: 0.512 },
-  typical_percent_error: 33.3,
+  result: prediction,
 }
 
 function renderPage(routerState: unknown = state) {
@@ -73,7 +63,16 @@ describe('ResultsPage', () => {
     expect(valueOf('Area')).toBe('7.5 marla')
     expect(valueOf('Bedrooms')).toBe('3')
     expect(valueOf('Bathrooms')).toBe('2')
-    expect(screen.getByText(/Gradient Boosting/)).toBeTruthy()
+    expect(screen.getByText(/Hist Gradient Boosting/)).toBeTruthy()
+  })
+
+  it('shows the range, model version, data dates and warnings', () => {
+    renderPage()
+
+    expect(screen.getByText(/1\.00 crore to 1\.50 crore/)).toBeTruthy()
+    expect(screen.getByText(/version 9\.9\.9/)).toBeTruthy()
+    expect(screen.getByText(/1 September 2026 to 27 November 2026/)).toBeTruthy()
+    expect(screen.getByText(/not on completed sales/)).toBeTruthy()
   })
 
   it('offers another prediction', () => {
@@ -99,6 +98,7 @@ describe('ResultsPage', () => {
     expect(valueOf('Root mean squared error (RMSE)')).toBe('PKR 6,300,000')
     expect(valueOf('Mean squared error (MSE)')).toBe('4.00 × 10¹³')
     expect(valueOf('Typical error')).toBe('33%')
+    expect(valueOf('Within 20%')).toBe('41%')
   })
 
   it('keeps the price visible when metrics fail, and can retry', async () => {

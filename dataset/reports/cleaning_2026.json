@@ -1,0 +1,15 @@
+{
+  "input_rows": {
+    "zameen_2026_10": 49498,
+    "zameen_2026_11_karachi": 1538
+  },
+  "removed": {
+    "no city, locality or type": 0,
+    "implausible price": 21,
+    "implausible area": 91,
+    "price does not fit the area": 55,
+    "implausible room count": 0,
+    "repeated listing": 15465
+  },
+  "output_rows": 35404
+}

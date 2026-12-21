@@ -1,4 +1,4 @@
-"""Turns one set of house features into a price using a fitted pipeline."""
+"""Turns one set of property features into a price using a fitted pipeline."""
 
 from collections.abc import Mapping
 from typing import Any

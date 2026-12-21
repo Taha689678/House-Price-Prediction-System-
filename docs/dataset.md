@@ -1,5 +1,7 @@
 # Dataset requirements
 
+> **Historical.** This describes the 2018–2019 file used by version 1. The current data is described in [dataset_sources.md](dataset_sources.md) and [data_quality_report.md](data_quality_report.md).
+
 ## Cleaned training file
 
 Put the original `For_EDA_dataset.csv` in `dataset/raw/`, then run from `backend/`:

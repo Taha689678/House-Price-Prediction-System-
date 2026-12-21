@@ -26,3 +26,9 @@ backend/saved_models/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Third-party data: no redistribution licence, keep out of Git
+dataset/external/*
+!dataset/external/.gitkeep
+backend/saved_models/*/
+!dataset/reports/

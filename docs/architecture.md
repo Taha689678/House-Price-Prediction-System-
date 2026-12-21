@@ -1,22 +1,31 @@
-# Architecture and decisions
+# Architecture
 
 ```
-React page -> hook (TanStack Query) -> service (Axios)
-          -> FastAPI route -> service -> saved Scikit-learn Pipeline
+listing files -> ml.sources (clean) -> ml.train (compare, evaluate, save)
+                                              |
+                                  saved_models/ (pipeline + metadata)
+                                              |
+React app  <---- HTTP/JSON ---->  FastAPI (validate, predict)
 ```
 
-| Decision | Reason in simple words |
+| Part | Responsibility |
 |---|---|
-| Routes only receive requests; `services/` does the work | Logic can be tested and changed without touching URLs |
-| Preprocessing and model saved as one Pipeline | A prediction is prepared exactly like the training data |
-| Split before fitting anything | The test set stays unseen, so scores are honest (no data leakage) |
-| Best model picked by cross-validation on training data | The test set is used once, only for the final score |
-| Model missing gives HTTP 503 | The app never invents a price |
-| Column names live in `ml/features.py` | One place to edit when the dataset is known |
-| No database yet | Nothing needs to be stored between requests |
+| `ml/sources.py` | one layout for all sources; fixed cleaning limits |
+| `ml/localities.py` | name matching and the catalogue of known places |
+| `ml/preprocessing.py`, `ml/models.py` | pipeline and candidates |
+| `ml/train.py` | group split, search, selection, evaluation, versioning |
+| `ml/experiments.py`, `ml/report.py` | comparisons, figures, reports |
+| `ml/clean.py` | the historical 2018–2019 file, kept for comparison |
+| `app/services` | loads the model; refuses what the data cannot support |
+| `frontend/src` | form, results, analytics |
 
-## Adding PostgreSQL later
+The preprocessing is saved with the model, so training and prediction cannot
+differ. The metadata carries the locality catalogue, supported types, limits and
+scores, so the API and the web app show only what that model knows.
 
-Add `backend/app/db/` (SQLAlchemy models and session), a `history_service.py` in
-`services/`, and a `DATABASE_URL` setting. Existing routes and ML code do not
-need to change.
+## Why there is no database
+
+Nothing is created by users that must be kept: no accounts, no saved history,
+and listings change only when the model is retrained. CSV files and Joblib are
+enough. A database (for example SQLite or PostgreSQL) would be justified if
+accounts, prediction history or a continuously updated listing store were added.

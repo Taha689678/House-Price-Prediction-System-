@@ -5,7 +5,7 @@ import type { ModelInfoResponse } from '@/types/api'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { formatRupees, formatScientific } from '@/utils/format'
 
-function metricList({ metrics, typical_percent_error }: ModelInfoResponse) {
+function metricList({ metrics }: ModelInfoResponse) {
   const list: [label: string, value: string, meaning: string][] = []
   if ('r2' in metrics)
     list.push(['R²', metrics.r2.toFixed(3), 'Share of price differences explained. 1 is perfect.'])
@@ -15,8 +15,10 @@ function metricList({ metrics, typical_percent_error }: ModelInfoResponse) {
     list.push(['Root mean squared error (RMSE)', formatRupees(metrics.rmse), 'Counts large mistakes more heavily.'])
   if ('mse' in metrics)
     list.push(['Mean squared error (MSE)', formatScientific(metrics.mse), 'RMSE squared, in rupees squared.'])
-  if (typical_percent_error != null)
-    list.push(['Typical error', `${typical_percent_error.toFixed(0)}%`, 'Half of estimates were closer than this.'])
+  if ('median_percent_error' in metrics)
+    list.push(['Typical error', `${metrics.median_percent_error.toFixed(0)}%`, 'Half of estimates were closer than this.'])
+  if ('within_20_percent' in metrics)
+    list.push(['Within 20%', `${metrics.within_20_percent.toFixed(0)}%`, 'Share of test estimates this close to the listed price.'])
   return list
 }
 
@@ -49,7 +51,7 @@ function Content() {
   }
 
   return (
-    <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+    <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
       {metrics.map(([label, value, meaning]) => (
         <div key={label} className="flex flex-col">
           <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -68,7 +70,7 @@ export function ModelPerformance() {
         Model performance
       </h2>
       <p className="mt-1 mb-5 text-sm text-muted-foreground">
-        Measured on listings the model did not see in training. These describe the model overall, not this one estimate.
+        Measured on listings the model did not see in training. These describe the model overall, not one estimate.
       </p>
       <Content />
     </section>

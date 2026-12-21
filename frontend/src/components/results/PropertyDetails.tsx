@@ -4,6 +4,7 @@ export function PropertyDetails({ request }: { request: PredictionRequest }) {
   const details = [
     ['City', request.city],
     ['Locality', request.location],
+    ...(request.sublocation ? [['Phase or block', request.sublocation]] : []),
     ['Property type', request.property_type],
     ['Area', `${request.area_marla} marla`],
     ['Bedrooms', request.bedrooms],

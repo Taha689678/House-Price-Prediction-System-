@@ -10,7 +10,8 @@ const count = (label: string) =>
 
 export const predictionSchema = z.object({
   city: z.enum(CITIES, 'Choose a city'),
-  location: z.string().trim().min(2, 'Enter the area or society'),
+  location: z.string().trim().min(2, 'Enter the locality'),
+  sublocation: z.string().trim().optional(),
   property_type: z.enum(PROPERTY_TYPES, 'Choose a property type'),
   area_marla: z
     .number('Enter the area')

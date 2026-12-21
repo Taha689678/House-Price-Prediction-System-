@@ -1,5 +1,7 @@
 # Model training results
 
+> **Historical.** Results of version 1 (2018–2019 data). For the current model see [model_evaluation_report.md](model_evaluation_report.md).
+
 Trained on 2026-12-21 with scikit-learn 1.10.0. Reproduce from `backend/` with
 `python -m ml.clean` then `python -m ml.train`. The full numbers and chosen
 settings are saved in `backend/saved_models/model_metadata.json`.

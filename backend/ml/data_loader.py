@@ -1,11 +1,11 @@
-"""Loading and basic checking of the raw CSV dataset."""
+"""Loading and basic checking of the training CSV."""
 
 from pathlib import Path
 
 import pandas as pd
 
-from ml.clean import OUTPUT_PATH
 from ml.features import REQUIRED_COLUMNS, TARGET_COLUMN
+from ml.sources import OUTPUT_PATH
 
 DEFAULT_DATASET_PATH = OUTPUT_PATH
 
@@ -13,7 +13,7 @@ DEFAULT_DATASET_PATH = OUTPUT_PATH
 def load_dataset(path: Path = DEFAULT_DATASET_PATH) -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(
-            f"Dataset not found at {path}. Run: python -m ml.clean (see docs/dataset.md)."
+            f"Dataset not found at {path}. Run: python -m ml.sources (see docs/dataset_sources.md)."
         )
     data = pd.read_csv(path)
     missing = [column for column in REQUIRED_COLUMNS if column not in data.columns]
