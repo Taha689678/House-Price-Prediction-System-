@@ -74,6 +74,7 @@ cd backend
 
 ```powershell
 cd frontend
+npm test
 npm run build
 npm run lint
 ```

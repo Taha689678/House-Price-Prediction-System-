@@ -11,8 +11,17 @@ export function formatLakhCrore(amount: number) {
   return rupees.format(amount)
 }
 
-/** "gradient_boosting" becomes "Gradient boosting". */
+/** "gradient_boosting" becomes "Gradient Boosting". */
 export function formatModelName(name: string) {
-  const words = name.replaceAll('_', ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  return name
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+/** 229761122829154 becomes "2.30 × 10¹⁴". */
+export function formatScientific(value: number) {
+  const [digits, exponent] = value.toExponential(2).split('e')
+  const raised = String(Number(exponent)).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)])
+  return `${digits} × 10${raised}`
 }
