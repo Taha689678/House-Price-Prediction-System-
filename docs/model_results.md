@@ -79,3 +79,15 @@ listed price and 49% within 20%.
 - **Repeats:** near-identical listings with different prices can fall on both
   sides of the split, which may make scores slightly optimistic.
 - Prices are **2018-2019 asking prices** in five cities.
+
+## Verification of the saved model (2026-12-21)
+
+- The saved file loads and, on the same test rows, reproduces the MAE, MSE, RMSE
+  and R² above exactly.
+- The running API returns PKR 29,469,617 for a 10 marla house in DHA Defence,
+  Lahore, with 4 bedrooms and 4 bathrooms.
+- All 29 backend tests pass.
+- The rule that refuses estimates below PKR 500,000 was added **after** looking
+  at the test predictions. It does not change the model or any score above.
+- The model file is not in Git (it is built from data whose licence is unknown).
+  Keep a backup, or rebuild it with `ml.clean` and `ml.train`.
